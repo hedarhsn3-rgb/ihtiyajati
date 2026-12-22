@@ -43,16 +43,14 @@ jobs:
           path.write_text(content, encoding="utf-8")
           PY
 
-      - name: Install custom app icon
-        run: |
-          unzip -o ihtiyajati_icon_pack.zip -d /tmp/ihtiyajati_icon
-          cp -R /tmp/ihtiyajati_icon/res/. android/app/src/main/res/
-
       - name: Remove default test
         run: rm -f test/widget_test.dart
 
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Generate app icon
+        run: dart run flutter_launcher_icons
 
       - name: Build APK
         run: flutter build apk --release
