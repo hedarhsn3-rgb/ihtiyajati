@@ -32,6 +32,10 @@ jobs:
       - name: Generate Android files
         run: flutter create --project-name ihtiyajati --platforms android .
 
+      - name: Set Arabic app name
+        run: |
+          sed -i 's/android:label="[^"]*"/android:label="احتياجاتي"/' android/app/src/main/AndroidManifest.xml
+
       - name: Remove default test
         run: rm -f test/widget_test.dart
 
