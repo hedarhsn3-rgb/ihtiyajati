@@ -32,10 +32,22 @@ jobs:
       - name: Generate Android files
         run: flutter create --project-name ihtiyatajii --platforms android .
 
-      - name: Set Arabic app name
-        run: احتياجاتي
-          sed -i 's/android:label="[^"]*"/android:label="احتياجاتي"/' android/app/src/main/AndroidManifest.xml
+      -      - name: Set Arabic app name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          content = path.read_text(encoding="utf-8")
+          content = re.sub(
+              r'android:label="[^"]*"',
+              'android:label="احتياجاتي"',
+              content,
+              count=1
+          )
+          path.write_text(content, encoding="utf-8")
+          PY
       - name: Remove default test
         run: rm -f test/widget_test.dart
 
