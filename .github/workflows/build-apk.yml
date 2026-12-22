@@ -32,6 +32,9 @@ jobs:
       - name: Generate Android files
         run: flutter create --project-name ihtiyajati --platforms android .
 
+      - name: Remove default test
+        run: rm -f test/widget_test.dart
+
       - name: Get dependencies
         run: flutter pub get
 
