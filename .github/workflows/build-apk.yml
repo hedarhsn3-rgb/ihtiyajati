@@ -1,4 +1,4 @@
-name: Build احتياجاتي APK
+name: Build  ihtiyajati APK
 
 on:
   workflow_dispatch:
@@ -30,10 +30,10 @@ jobs:
           cache: true
 
       - name: Generate Android files
-        run: flutter create --project-name احتياجاتي --platforms android .
+        run: flutter create --project-name ihtiyatajii --platforms android .
 
       - name: Set Arabic app name
-        run: |
+        run: احتياجاتي
           sed -i 's/android:label="[^"]*"/android:label="احتياجاتي"/' android/app/src/main/AndroidManifest.xml
 
       - name: Remove default test
