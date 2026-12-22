@@ -1,4 +1,4 @@
-name: Build  ihtiyajati APK
+name: Build Ihtiyajati APK
 
 on:
   workflow_dispatch:
@@ -30,9 +30,9 @@ jobs:
           cache: true
 
       - name: Generate Android files
-        run: flutter create --project-name ihtiyatajii --platforms android .
+        run: flutter create --project-name ihtiyajati --platforms android .
 
-      -      - name: Set Arabic app name
+      - name: Set Arabic app name
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -48,6 +48,7 @@ jobs:
           )
           path.write_text(content, encoding="utf-8")
           PY
+
       - name: Remove default test
         run: rm -f test/widget_test.dart
 
@@ -60,6 +61,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: احتياجاتي-release-apk
+          name: ihtiyajati-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
