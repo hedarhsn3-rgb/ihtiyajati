@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   runApp(const IhtiyajatiApp());
@@ -110,6 +110,43 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: ink,
       ),
     );
+  }
+
+  Future<void> openBooksSource() async {
+    String url = '';
+
+    if (year == '2024') {
+      showMessage('كتب هذه السنة لم نعثر لها على مصدر موثوق بعد');
+      return;
+    }
+
+    if (year == '2025') {
+      url = stage == 'primary'
+          ? 'https://manahj.edu.iq/index.php?name=Pages&op=page&pid=159'
+          : stage == 'middle'
+              ? 'https://manahj.edu.iq/index.php?name=Pages&op=page&pid=160'
+              : 'https://manahj.edu.iq/index.php?name=Pages&op=page&pid=161';
+    }
+
+    if (year == '2026') {
+      if (stage == 'primary' && grade == '1') {
+        url = 'https://manahj.edu.iq/index.php?name=Pages&op=page&pid=164';
+      } else if (stage == 'prep' && grade == '4') {
+        url = 'https://manahj.edu.iq/index.php?name=Pages&op=page&pid=165';
+      } else {
+        showMessage('محتوى هذا الصف غير متوفر رسمياً حالياً');
+        return;
+      }
+    }
+
+    final uri = Uri.parse(url);
+
+    if (!await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    )) {
+      showMessage('تعذر فتح صفحة الكتب');
+    }
   }
 
   @override
@@ -280,7 +317,6 @@ class _HomePageState extends State<HomePage> {
           style: TextStyle(color: muted, fontSize: 14),
         ),
         const SizedBox(height: 13),
-
         featureCard(
           title: 'الدراسة',
           subtitle: 'تعلّم · تطوّر · تحقق أحلامك',
@@ -289,7 +325,6 @@ class _HomePageState extends State<HomePage> {
           textColor: ink,
           action: () => openPage('books'),
         ),
-
         featureCard(
           title: 'القرآن الكريم',
           subtitle: 'نور حياتك وطمأنينتك',
@@ -298,9 +333,7 @@ class _HomePageState extends State<HomePage> {
           textColor: Colors.white,
           action: () => openPage('quran'),
         ),
-
         const SizedBox(height: 12),
-
         const Text(
           'خدماتك التعليمية',
           style: TextStyle(
@@ -309,9 +342,7 @@ class _HomePageState extends State<HomePage> {
             color: ink,
           ),
         ),
-
         const SizedBox(height: 12),
-
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -330,9 +361,7 @@ class _HomePageState extends State<HomePage> {
                 () => openPage('videos')),
           ],
         ),
-
         const SizedBox(height: 18),
-
         Container(
           padding: const EdgeInsets.all(16),
           decoration: glassDecoration(28),
@@ -374,9 +403,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ),
-
         const SizedBox(height: 12),
-
         Container(
           padding: const EdgeInsets.all(16),
           decoration: glassDecoration(23),
@@ -706,6 +733,7 @@ class _HomePageState extends State<HomePage> {
                 'السنة الدراسية',
                 year,
                 const {
+                  '2024': '2024 - 2025',
                   '2025': '2025 - 2026',
                   '2026': '2026 - 2027',
                 },
@@ -715,9 +743,7 @@ class _HomePageState extends State<HomePage> {
               primaryButton(
                 'عرض كتب $stageName',
                 Icons.menu_book,
-                () => showMessage(
-                  'سيتم ربط كتب الصف ${gradeName(grade)} بالمصدر الرسمي في مرحلة المحتوى',
-                ),
+                openBooksSource,
               ),
             ],
           ),
