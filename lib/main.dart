@@ -1194,7 +1194,7 @@ class _HomePageState extends State<HomePage> {
                       IconButton(
                         onPressed: () => playing ? quranPlayer.pause() : quranPlayer.play(),
                         icon: Icon(playing ? Icons.pause_circle : Icons.play_circle),
-                        color: purple,
+                        color: Emerald,
                         iconSize: 38,
                       ),
                       const Text('مشغل التلاوة داخل التطبيق', style: TextStyle(color: muted)),
