@@ -1060,7 +1060,7 @@ class _HomePageState extends State<HomePage> {
         panel(
           Column(
             children: [
-              const Icon(Icons.menu_book_rounded, size: 70, color: purple),
+              const Icon(Icons.menu_book_rounded, size: 70, color: emerald),
               const SizedBox(height: 8),
               const Text(
                 'القرآن الكريم',
