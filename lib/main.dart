@@ -1081,7 +1081,7 @@ class _HomePageState extends State<HomePage> {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Padding(
                       padding: EdgeInsets.all(15),
-                      child: CircularProgressIndicator(color: purple),
+                      child: CircularProgressIndicator(color: emerald),
                     );
                   }
 
