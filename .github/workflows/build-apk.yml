@@ -33,40 +33,32 @@ jobs:
       - name: Generate Android files
         run: flutter create --project-name ihtiyajati --platforms android .
 
+      - name: Install Android NDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          rm -rf "$ANDROID_HOME/ndk/28.2.13676358"
+          for i in 1 2 3; do
+            yes | "$SDKMANAGER" --install "ndk;27.0.12077973" && break
+            rm -rf "$ANDROID_HOME/ndk/27.0.12077973"
+            sleep 10
+          done
+          test -d "$ANDROID_HOME/ndk/27.0.12077973"
+
+      - name: Set NDK version
+        run: |
+          sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "27.0.12077973"/' android/app/build.gradle.kts
+
       - name: Add Internet permission
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
-
           path = Path("android/app/src/main/AndroidManifest.xml")
           content = path.read_text(encoding="utf-8")
           permission = '<uses-permission android:name="android.permission.INTERNET"/>'
-
           if permission not in content:
-              content = re.sub(
-                  r'(<manifest\b[^>]*>)',
-                  r'\1\n    ' + permission,
-                  content,
-                  count=1
-              )
-
-          path.write_text(content, encoding="utf-8")
-          PY
-
-      - name: Set Arabic app name
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          path = Path("android/app/src/main/AndroidManifest.xml")
-          content = path.read_text(encoding="utf-8")
-          content = re.sub(
-              r'android:label="[^"]*"',
-              'android:label="احتياجاتي"',
-              content,
-              count=1
-          )
+              content = re.sub(r'(<manifest\b[^>]*>)', r'\1\n    ' + permission, content, count=1)
+          content = re.sub(r'android:label="[^"]*"', 'android:label="احتياجاتي"', content, count=1)
           path.write_text(content, encoding="utf-8")
           PY
 
