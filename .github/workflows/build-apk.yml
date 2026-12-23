@@ -33,21 +33,6 @@ jobs:
       - name: Generate Android files
         run: flutter create --project-name ihtiyajati --platforms android .
 
-      - name: Install Android NDK
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          rm -rf "$ANDROID_HOME/ndk/28.2.13676358"
-          for i in 1 2 3; do
-            yes | "$SDKMANAGER" --install "ndk;27.0.12077973" && break
-            rm -rf "$ANDROID_HOME/ndk/27.0.12077973"
-            sleep 10
-          done
-          test -d "$ANDROID_HOME/ndk/27.0.12077973"
-
-      - name: Set NDK version
-        run: |
-          sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "27.0.12077973"/' android/app/build.gradle.kts
-
       - name: Add Internet permission
         run: |
           python3 - <<'PY'
