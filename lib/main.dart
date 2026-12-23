@@ -479,7 +479,7 @@ class _HomePageState extends State<HomePage> {
         child: SizedBox(
           width: 43,
           height: 43,
-          child: Icon(icon, color: purple, size: 23),
+          child: Icon(icon, color: emerald, size: 23),
         ),
       ),
     );
