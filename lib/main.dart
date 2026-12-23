@@ -964,7 +964,7 @@ class _HomePageState extends State<HomePage> {
                   contentPadding: EdgeInsets.zero,
                   leading: const CircleAvatar(
                     backgroundColor: Color(0xFFECE5FF),
-                    child: Icon(Icons.school, color: purple),
+                    child: Icon(Icons.school, color: emerald),
                   ),
                   title: Text(
                     item[0],
