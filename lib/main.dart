@@ -471,7 +471,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget roundButton(IconData icon, VoidCallback action) {
     return Material(
-      color: const Color(0xFFF9F8FF),
+      color: const Color(0xFFF7F5EC),
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
