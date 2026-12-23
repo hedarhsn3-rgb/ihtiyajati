@@ -117,144 +117,356 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
+
 class HomeScreen extends StatelessWidget {
   final ValueChanged<int> onNavigate;
+
   const HomeScreen({super.key, required this.onNavigate});
+
+  static const Color green = Color(0xFF075B45);
+  static const Color gold = Color(0xFFC49A45);
+  static const Color white = Color(0xFFFAFAF6);
+  static const Color dark = Color(0xFF183C30);
 
   @override
   Widget build(BuildContext context) {
-    return _GreenPage(
+    return Container(
+      color: white,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
         children: [
           Row(
             children: [
-              _RoundAction(icon: Icons.person_outline, onTap: () {}),
-              const Spacer(),
-              const Text('احتياجاتي',
-                  style: TextStyle(
-                    color: gold,
-                    fontSize: 29,
-                    fontWeight: FontWeight.w900,
-                    shadows: [Shadow(color: Colors.black54, blurRadius: 10)],
-                  )),
-              const Spacer(),
-              _RoundAction(
-                  icon: Icons.settings_rounded,
-                  onTap: () => onNavigate(3)),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: green,
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: gold,
+                  size: 27,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'احتياجاتي',
+                      style: TextStyle(
+                        color: dark,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      'مساحتك للعلم والمعرفة',
+                      style: TextStyle(
+                        color: Color(0xFF829087),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _homeCircle(
+                Icons.settings_rounded,
+                () => onNavigate(3),
+              ),
             ],
           ),
-          const SizedBox(height: 5),
-          const Text('كل ما تحتاجه في مكان واحد',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 13)),
-          const SizedBox(height: 25),
+
+          const SizedBox(height: 28),
+
           Container(
-            padding: const EdgeInsets.all(18),
+            height: 205,
+            padding: const EdgeInsets.all(23),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: gold, width: 1.2),
+              borderRadius: BorderRadius.circular(30),
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0xFF0B674B), Color(0xFF03291F)],
+                colors: [
+                  Color(0xFF0B7655),
+                  Color(0xFF03402F),
+                  Color(0xFF02291F),
+                ],
               ),
-              boxShadow: const [
-                BoxShadow(color: Colors.black38, blurRadius: 16, offset: Offset(0, 7))
+              boxShadow: [
+                BoxShadow(
+                  color: green.withOpacity(.20),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
               ],
             ),
-            child: Row(
+            child: Stack(
               children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('رفيقك في الدين والدراسة',
-                          style: TextStyle(
-                              color: gold,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold)),
-                      SizedBox(height: 7),
-                      Text('اقرأ، تعلّم، واستمع بكل سهولة',
-                          style: TextStyle(color: Colors.white70, height: 1.5)),
-                    ],
+                Positioned(
+                  left: -25,
+                  bottom: -45,
+                  child: Container(
+                    width: 150,
+                    height: 150,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: gold.withOpacity(.18),
+                        width: 25,
+                      ),
+                    ),
                   ),
                 ),
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    color: gold.withOpacity(.13),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: gold.withOpacity(.8)),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: gold.withOpacity(.18),
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: const Text(
+                        'أهلاً بك',
+                        style: TextStyle(
+                          color: gold,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Text(
+                      'ابدأ رحلتك\\nنحو المعرفة',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 27,
+                        height: 1.35,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'الدين والدراسة في مكان واحد',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+                const Positioned(
+                  left: 8,
+                  top: 35,
+                  child: Icon(
+                    Icons.auto_stories_rounded,
+                    color: gold,
+                    size: 65,
                   ),
-                  child: const Icon(Icons.auto_stories_rounded,
-                      color: gold, size: 42),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          const Text('استكشف التطبيق',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.13,
+
+          const SizedBox(height: 30),
+
+          Row(
             children: [
-              _HomeFeature(
-                  icon: Icons.headphones_rounded,
-                  title: 'التلاوات',
-                  subtitle: 'استمع للقراء',
-                  onTap: () => onNavigate(1)),
-              _HomeFeature(
-                  icon: Icons.menu_book_rounded,
-                  title: 'القرآن الكريم',
-                  subtitle: 'السور والآيات',
-                  onTap: () => onNavigate(1)),
-              _HomeFeature(
-                  icon: Icons.auto_stories_rounded,
-                  title: 'الكتب والشروحات',
-                  subtitle: 'المصادر التعليمية',
-                  onTap: () => onNavigate(2)),
-              _HomeFeature(
-                  icon: Icons.chrome_reader_mode_rounded,
-                  title: 'التفسير',
-                  subtitle: 'معاني الآيات',
-                  onTap: () => onNavigate(1)),
-              _HomeFeature(
-                  icon: Icons.school_rounded,
-                  title: 'الدراسة',
-                  subtitle: 'كل الصفوف العراقية',
-                  onTap: () => onNavigate(2)),
-              _HomeFeature(
-                  icon: Icons.star_rounded,
-                  title: 'المفضلة',
-                  subtitle: 'قريباً',
-                  onTap: () => _showComing(context)),
-              _HomeFeature(
-                  icon: Icons.grid_view_rounded,
-                  title: 'المزيد',
-                  subtitle: 'خيارات إضافية',
-                  onTap: () => onNavigate(3)),
-              _HomeFeature(
-                  icon: Icons.settings_rounded,
-                  title: 'الإعدادات',
-                  subtitle: 'تحكم بالتطبيق',
-                  onTap: () => onNavigate(3)),
+              const Text(
+                'اكتشف الأقسام',
+                style: TextStyle(
+                  color: dark,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                width: 35,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: gold,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
             ],
+          ),
+
+          const SizedBox(height: 16),
+
+          _homeFeature(
+            icon: Icons.menu_book_rounded,
+            title: 'القرآن الكريم',
+            subtitle: 'السور والآيات والتلاوات',
+            number: '01',
+            onTap: () => onNavigate(1),
+          ),
+
+          _homeFeature(
+            icon: Icons.school_rounded,
+            title: 'المكتبة الدراسية',
+            subtitle: 'الكتب والمواد والشروحات',
+            number: '02',
+            onTap: () => onNavigate(2),
+          ),
+
+          _homeFeature(
+            icon: Icons.headphones_rounded,
+            title: 'التلاوات القرآنية',
+            subtitle: 'استمع إلى القراء',
+            number: '03',
+            onTap: () => onNavigate(1),
+          ),
+
+          _homeFeature(
+            icon: Icons.settings_suggest_rounded,
+            title: 'إعدادات التطبيق',
+            subtitle: 'إدارة وتخصيص تجربتك',
+            number: '04',
+            onTap: () => onNavigate(3),
+          ),
+
+          const SizedBox(height: 22),
+
+          Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEDEFE8),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: gold.withOpacity(.45),
+              ),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.lightbulb_outline_rounded,
+                  color: green,
+                  size: 27,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'المعرفة تبدأ بخطوة صغيرة كل يوم',
+                    style: TextStyle(
+                      color: dark,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+
+  static Widget _homeCircle(IconData icon, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 45,
+        height: 45,
+        decoration: BoxDecoration(
+          color: const Color(0xFFE9EFEA),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Icon(icon, color: green),
+      ),
+    );
+  }
+
+  static Widget _homeFeature({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String number,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE8EAE4)),
+        boxShadow: [
+          BoxShadow(
+            color: green.withOpacity(.045),
+            blurRadius: 13,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Row(
+            children: [
+              Container(
+                width: 55,
+                height: 55,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF1EC),
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: Icon(icon, color: green, size: 28),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: dark,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: Color(0xFF89938C),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                number,
+                style: const TextStyle(
+                  color: gold,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(width: 5),
+              const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: green,
+                size: 14,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
   static void _showComing(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
