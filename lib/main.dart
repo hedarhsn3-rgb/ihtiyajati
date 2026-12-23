@@ -977,7 +977,6 @@ class _ResourceTile extends StatelessWidget {
       );
 }
 
-class SettingsScreen extends StatefulWidget
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
   @override
@@ -1080,4 +1079,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 }
+class _SettingsTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFF06402F),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: gold.withOpacity(.55),
+        ),
+      ),
+      child: ListTile(
+        leading: Icon(icon, color: gold),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: const TextStyle(color: Colors.white70),
+        ),
+        trailing: const Icon(
+          Icons.arrow_forward_ios_rounded,
+          color: gold,
+          size: 16,
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+}
