@@ -60,23 +60,56 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
-  final pages = const [HomeScreen(), QuranScreen(), StudyScreen(), SettingsScreen()];
+
+  void goTo(int index) => setState(() => tab = index);
+
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      HomeScreen(onNavigate: goTo),
+      const QuranScreen(),
+      const StudyScreen(),
+      const SettingsScreen(),
+    ];
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: SafeArea(child: IndexedStack(index: tab, children: pages)),
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
-          onDestinationSelected: (v) => setState(() => tab = v),
-          backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFFE4EFE8),
+          onDestinationSelected: goTo,
+          backgroundColor: deepGreen,
+          indicatorColor: gold.withOpacity(.22),
+          labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+              TextStyle(
+                color: states.contains(WidgetState.selected)
+                    ? gold
+                    : Colors.white70,
+                fontWeight: FontWeight.w700,
+                fontSize: 11,
+              )),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'القرآن'),
-            NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school), label: 'الدراسة'),
-            NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'الإعدادات'),
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined, color: Colors.white70),
+              selectedIcon: Icon(Icons.home_rounded, color: gold),
+              label: 'الرئيسية',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined, color: Colors.white70),
+              selectedIcon: Icon(Icons.menu_book_rounded, color: gold),
+              label: 'القرآن',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.school_outlined, color: Colors.white70),
+              selectedIcon: Icon(Icons.school_rounded, color: gold),
+              label: 'الدراسة',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined, color: Colors.white70),
+              selectedIcon: Icon(Icons.settings_rounded, color: gold),
+              label: 'الإعدادات',
+            ),
           ],
         ),
       ),
@@ -85,50 +118,267 @@ class _MainShellState extends State<MainShell> {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final ValueChanged<int> onNavigate;
+  const HomeScreen({super.key, required this.onNavigate});
+
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(20),
-    children: [
-      const SizedBox(height: 12),
-      const Text('احتياجاتي', style: TextStyle(fontSize: 31, fontWeight: FontWeight.w900, color: deepGreen)),
-      const Text('دراستك وقراءتك في مكان واحد', style: TextStyle(color: muted, fontSize: 15)),
-      const SizedBox(height: 22),
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [deepGreen, emerald]),
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.auto_stories_rounded, color: gold, size: 36),
-          SizedBox(height: 18),
-          Text('القرآن الكريم', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
-          SizedBox(height: 6),
-          Text('قراءة مريحة وتلاوات قابلة للتنزيل', style: TextStyle(color: Colors.white70)),
-        ]),
+  Widget build(BuildContext context) {
+    return _GreenPage(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        children: [
+          Row(
+            children: [
+              _RoundAction(icon: Icons.person_outline, onTap: () {}),
+              const Spacer(),
+              const Text('احتياجاتي',
+                  style: TextStyle(
+                    color: gold,
+                    fontSize: 29,
+                    fontWeight: FontWeight.w900,
+                    shadows: [Shadow(color: Colors.black54, blurRadius: 10)],
+                  )),
+              const Spacer(),
+              _RoundAction(
+                  icon: Icons.settings_rounded,
+                  onTap: () => onNavigate(3)),
+            ],
+          ),
+          const SizedBox(height: 5),
+          const Text('كل ما تحتاجه في مكان واحد',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white70, fontSize: 13)),
+          const SizedBox(height: 25),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: gold, width: 1.2),
+              gradient: const LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [Color(0xFF0B674B), Color(0xFF03291F)],
+              ),
+              boxShadow: const [
+                BoxShadow(color: Colors.black38, blurRadius: 16, offset: Offset(0, 7))
+              ],
+            ),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('رفيقك في الدين والدراسة',
+                          style: TextStyle(
+                              color: gold,
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold)),
+                      SizedBox(height: 7),
+                      Text('اقرأ، تعلّم، واستمع بكل سهولة',
+                          style: TextStyle(color: Colors.white70, height: 1.5)),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: gold.withOpacity(.13),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: gold.withOpacity(.8)),
+                  ),
+                  child: const Icon(Icons.auto_stories_rounded,
+                      color: gold, size: 42),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text('استكشف التطبيق',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.13,
+            children: [
+              _HomeFeature(
+                  icon: Icons.headphones_rounded,
+                  title: 'التلاوات',
+                  subtitle: 'استمع للقراء',
+                  onTap: () => onNavigate(1)),
+              _HomeFeature(
+                  icon: Icons.menu_book_rounded,
+                  title: 'القرآن الكريم',
+                  subtitle: 'السور والآيات',
+                  onTap: () => onNavigate(1)),
+              _HomeFeature(
+                  icon: Icons.auto_stories_rounded,
+                  title: 'الكتب والشروحات',
+                  subtitle: 'المصادر التعليمية',
+                  onTap: () => onNavigate(2)),
+              _HomeFeature(
+                  icon: Icons.chrome_reader_mode_rounded,
+                  title: 'التفسير',
+                  subtitle: 'معاني الآيات',
+                  onTap: () => onNavigate(1)),
+              _HomeFeature(
+                  icon: Icons.school_rounded,
+                  title: 'الدراسة',
+                  subtitle: 'كل الصفوف العراقية',
+                  onTap: () => onNavigate(2)),
+              _HomeFeature(
+                  icon: Icons.star_rounded,
+                  title: 'المفضلة',
+                  subtitle: 'قريباً',
+                  onTap: () => _showComing(context)),
+              _HomeFeature(
+                  icon: Icons.grid_view_rounded,
+                  title: 'المزيد',
+                  subtitle: 'خيارات إضافية',
+                  onTap: () => onNavigate(3)),
+              _HomeFeature(
+                  icon: Icons.settings_rounded,
+                  title: 'الإعدادات',
+                  subtitle: 'تحكم بالتطبيق',
+                  onTap: () => onNavigate(3)),
+            ],
+          ),
+        ],
       ),
-      const SizedBox(height: 18),
-      const _HomeTile(icon: Icons.menu_book, title: 'قارئ القرآن', subtitle: 'السور والآيات والتلاوات'),
-      const _HomeTile(icon: Icons.school, title: 'الدراسة', subtitle: 'مساحة للكتب والشروحات'),
-      const _HomeTile(icon: Icons.download_for_offline, title: 'العمل دون إنترنت', subtitle: 'نزّل السورة والصوت لاستخدامهما لاحقاً'),
-    ],
-  );
+    );
+  }
+
+  static void _showComing(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('قسم المفضلة قيد التجهيز')),
+    );
+  }
 }
 
-class _HomeTile extends StatelessWidget {
-  final IconData icon; final String title; final String subtitle;
-  const _HomeTile({required this.icon, required this.title, required this.subtitle});
+class _GreenPage extends StatelessWidget {
+  final Widget child;
+  const _GreenPage({required this.child});
+
   @override
-  Widget build(BuildContext context) => Card(
-    color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 10),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    child: ListTile(
-      leading: CircleAvatar(backgroundColor: const Color(0xFFEAF1EB), child: Icon(icon, color: emerald)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: ink)),
-      subtitle: Text(subtitle, style: const TextStyle(color: muted)),
-    ),
-  );
+  Widget build(BuildContext context) => Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF064B37), Color(0xFF021E17)],
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -75,
+              left: -65,
+              child: _GlowCircle(size: 190),
+            ),
+            Positioned(
+              bottom: -90,
+              right: -70,
+              child: _GlowCircle(size: 220),
+            ),
+            child,
+          ],
+        ),
+      );
+}
+
+class _GlowCircle extends StatelessWidget {
+  final double size;
+  const _GlowCircle({required this.size});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [gold.withOpacity(.13), Colors.transparent],
+          ),
+        ),
+      );
+}
+
+class _RoundAction extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _RoundAction({required this.icon, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Material(
+        color: gold.withOpacity(.12),
+        shape: const CircleBorder(side: BorderSide(color: gold)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(icon, color: gold, size: 22),
+          ),
+        ),
+      );
+}
+
+class _HomeFeature extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  const _HomeFeature({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: const Color(0xFF06402F),
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: gold.withOpacity(.8), width: 1.1),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF0A5A41), Color(0xFF03291F)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: gold, size: 35),
+                const SizedBox(height: 9),
+                Text(title,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(subtitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white60, fontSize: 11)),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class QuranScreen extends StatefulWidget {
@@ -424,19 +674,307 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 }
 
-class StudyScreen extends StatelessWidget {
+class StudyScreen extends StatefulWidget {
   const StudyScreen({super.key});
   @override
+  State<StudyScreen> createState() => _StudyScreenState();
+}
+
+class _StudyScreenState extends State<StudyScreen> {
+  String stage = 'المتوسطة';
+  String grade = 'الثاني متوسط';
+  String section = 'المواد';
+
+  final Map<String, List<String>> grades = const {
+    'الابتدائية': [
+      'الأول ابتدائي', 'الثاني ابتدائي', 'الثالث ابتدائي',
+      'الرابع ابتدائي', 'الخامس ابتدائي', 'السادس ابتدائي'
+    ],
+    'المتوسطة': ['الأول متوسط', 'الثاني متوسط', 'الثالث متوسط'],
+    'الإعدادية': ['الرابع إعدادي', 'الخامس إعدادي', 'السادس إعدادي'],
+  };
+
+  final List<Map<String, dynamic>> subjects = const [
+    {'name': 'اللغة العربية', 'detail': 'قواعد وقراءة وأدب', 'icon': Icons.menu_book_rounded, 'color': Color(0xFFB94D68)},
+    {'name': 'الرياضيات', 'detail': 'قوانين وتمارين', 'icon': Icons.calculate_rounded, 'color': Color(0xFF287BC0)},
+    {'name': 'الكيمياء', 'detail': 'ملاحظات وشروحات', 'icon': Icons.science_rounded, 'color': Color(0xFF8050A8)},
+    {'name': 'الفيزياء', 'detail': 'شرح ومراجعة', 'icon': Icons.bolt_rounded, 'color': Color(0xFF287A9A)},
+    {'name': 'اللغة الإنكليزية', 'detail': 'قواعد ومفردات', 'icon': Icons.abc_rounded, 'color': Color(0xFFD18A22)},
+    {'name': 'الأحياء', 'detail': 'ملخصات ومراجعة', 'icon': Icons.biotech_rounded, 'color': Color(0xFF39865C)},
+    {'name': 'الاجتماعيات', 'detail': 'تاريخ وجغرافية', 'icon': Icons.public_rounded, 'color': Color(0xFF99733A)},
+    {'name': 'التربية الإسلامية', 'detail': 'شرح ومراجعة', 'icon': Icons.mosque_rounded, 'color': Color(0xFF26745A)},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final currentGrades = grades[stage]!;
+    if (!currentGrades.contains(grade)) grade = currentGrades.first;
+
+    return _GreenPage(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+        children: [
+          const Text('الدراسة',
+              style: TextStyle(color: gold, fontSize: 27, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 5),
+          const Text('اختَر صفك حتى نوصلّك لموادك',
+              style: TextStyle(color: Colors.white70)),
+          const SizedBox(height: 18),
+          _SectionTitle('المرحلة الدراسية'),
+          const SizedBox(height: 9),
+          Row(
+            children: grades.keys.map((s) {
+              final selected = stage == s;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: _GoldChoice(
+                    label: s,
+                    selected: selected,
+                    onTap: () => setState(() {
+                      stage = s;
+                      grade = grades[s]!.first;
+                    }),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+          _SectionTitle('اختَر الصف'),
+          const SizedBox(height: 9),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: currentGrades.map((g) => _GoldChoice(
+              label: g,
+              selected: grade == g,
+              onTap: () => setState(() => grade = g),
+            )).toList(),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(child: _SectionTitle('مواد $grade')),
+              _SmallPill(label: 'المنهج العراقي'),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...subjects.map((subject) => _SubjectTile(
+                name: subject['name'] as String,
+                detail: subject['detail'] as String,
+                icon: subject['icon'] as IconData,
+                color: subject['color'] as Color,
+                onTap: () => _openSubject(context, subject['name'] as String),
+              )),
+          const SizedBox(height: 12),
+          const Text(
+            'ملاحظة: هذه واجهة تنظيم الصفوف والمواد. روابط الكتب والدروس تحتاج اعتماد مصادر موثوقة قبل عرضها.',
+            style: TextStyle(color: Colors.white60, height: 1.6, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openSubject(BuildContext context, String subject) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => _SubjectResourcesPage(
+        grade: grade,
+        subject: subject,
+      ),
+    ));
+  }
+}
+
+class _SubjectResourcesPage extends StatelessWidget {
+  final String grade;
+  final String subject;
+  const _SubjectResourcesPage({required this.grade, required this.subject});
+
+  @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: ListView(padding: const EdgeInsets.all(20), children: const [
-      Text('الدراسة', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: deepGreen)),
-      SizedBox(height: 12),
-      _HomeTile(icon: Icons.menu_book, title: 'الكتب المنهجية', subtitle: 'سيتم ربط مصادر الكتب الرسمية في المرحلة التالية'),
-      _HomeTile(icon: Icons.ondemand_video, title: 'شروحات المدرسين', subtitle: 'سيتم إضافة دروس موثوقة حسب الصف والمادة'),
-      _HomeTile(icon: Icons.event_note, title: 'جدول الدراسة', subtitle: 'قيد الإضافة'),
-    ]),
-  );
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          body: _GreenPage(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+              children: [
+                Row(
+                  children: [
+                    _RoundAction(
+                      icon: Icons.arrow_forward,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(subject,
+                          style: const TextStyle(
+                              color: gold,
+                              fontSize: 23,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(grade,
+                    style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 22),
+                _ResourceTile(
+                  icon: Icons.menu_book_rounded,
+                  title: 'الكتاب المنهجي',
+                  subtitle: 'سيظهر هنا رابط الكتاب بعد اعتماد مصدره',
+                ),
+                _ResourceTile(
+                  icon: Icons.ondemand_video_rounded,
+                  title: 'شروحات المدرسين',
+                  subtitle: 'ستُرتّب الدروس حسب الفصول بعد ربط المصادر',
+                ),
+                _ResourceTile(
+                  icon: Icons.description_rounded,
+                  title: 'ملخصات ومراجعات',
+                  subtitle: 'المحتوى قيد التجهيز',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String value;
+  const _SectionTitle(this.value);
+  @override
+  Widget build(BuildContext context) => Text(value,
+      style: const TextStyle(
+          color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold));
+}
+
+class _GoldChoice extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _GoldChoice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: selected ? gold : const Color(0xFF06402F),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: gold.withOpacity(.8)),
+            ),
+            child: Text(label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: selected ? deepGreen : Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12)),
+          ),
+        ),
+      );
+}
+
+class _SmallPill extends StatelessWidget {
+  final String label;
+  const _SmallPill({required this.label});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: gold.withOpacity(.16),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: gold.withOpacity(.6)),
+        ),
+        child: Text(label,
+            style: const TextStyle(color: gold, fontSize: 11)),
+      );
+}
+
+class _SubjectTile extends StatelessWidget {
+  final String name;
+  final String detail;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  const _SubjectTile({
+    required this.name,
+    required this.detail,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 9),
+        decoration: BoxDecoration(
+          color: cream,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: gold, width: 1),
+          boxShadow: const [
+            BoxShadow(color: Colors.black26, blurRadius: 5, offset: Offset(0, 2))
+          ],
+        ),
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 4),
+          leading: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: color.withOpacity(.13),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, color: color, size: 29),
+          ),
+          title: Text(name,
+              style: const TextStyle(
+                  color: deepGreen, fontWeight: FontWeight.w900)),
+          subtitle: Text(detail,
+              style: const TextStyle(color: muted, fontSize: 12)),
+          trailing: const Icon(Icons.chevron_left_rounded, color: deepGreen),
+        ),
+      );
+}
+
+class _ResourceTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  const _ResourceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF06402F),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: gold.withOpacity(.75)),
+        ),
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(12),
+          leading: Icon(icon, color: gold, size: 31),
+          title: Text(title,
+              style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.bold)),
+          subtitle: Text(subtitle,
+              style: const TextStyle(color: Colors.white60, height: 1.5)),
+        ),
+      );
 }
 
 class SettingsScreen extends StatefulWidget {
@@ -446,27 +984,99 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  int cacheCount = 0;
+  bool notifications = true;
+  bool darkMode = true;
+  String language = 'العربية';
+
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
-    child: ListView(padding: const EdgeInsets.all(20), children: [
-      const Text('الإعدادات', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: deepGreen)),
-      const SizedBox(height: 12),
-      Card(color: Colors.white, elevation: 0, child: ListTile(
-        leading: const Icon(Icons.delete_sweep, color: emerald),
-        title: const Text('مسح الملفات المؤقتة'),
-        subtitle: const Text('لا يحذف السور أو التلاوات التي نزلتها'),
-        onTap: () async {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.clear();
-          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم مسح الإعدادات المؤقتة')));
-        },
-      )),
-      const Card(color: Colors.white, elevation: 0, child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Text('ملاحظة: السور التي فتحتها تُحفظ محلياً تلقائياً. تنزيل التلاوة يتم من داخل صفحة السورة. تنزيل كل المحتوى دفعة واحدة سيضاف بعد تحديد مصادره وأحجامه.', style: TextStyle(height: 1.7, color: muted)),
-      )),
-    ]),
-  );
+  Widget build(BuildContext context) => _GreenPage(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+          children: [
+            const Text('الإعدادات',
+                style: TextStyle(
+                    color: gold, fontSize: 27, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            const Text('خصّص تجربتك داخل احتياجاتي',
+                style: TextStyle(color: Colors.white70)),
+            const SizedBox(height: 20),
+            _SettingsTile(
+              icon: Icons.download_for_offline_rounded,
+              title: 'تحميل المحتوى بالكامل',
+              subtitle: 'إدارة تنزيلات القرآن والمواد عند توفر مصادرها',
+              onTap: () => _message(context,
+                  'التنزيل الشامل سيُفعّل بعد ربط مصادر المحتوى'),
+            ),
+            _SettingsTile(
+              icon: Icons.menu_book_rounded,
+              title: 'اختيار نوع التفسير',
+              subtitle: 'شيعي / سني / عام',
+              onTap: () => _message(context,
+                  'اختيار التفسير متوفر داخل صفحة القرآن'),
+            ),
+            SwitchListTile(
+              value: notifications,
+              onChanged: (v) => setState(() => notifications = v),
+              activeColor: gold,
+              tileColor: const Color(0xFF06402F),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: gold.withOpacity(.55))),
+              secondary: const Icon(Icons.notifications_active, color: gold),
+              title: const Text('تفعيل الإشعارات',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 10),
+            _SettingsTile(
+              icon: Icons.language_rounded,
+              title: 'اللغة',
+              subtitle: language,
+              onTap: () => setState(() =>
+                  language = language == 'العربية' ? 'English' : 'العربية'),
+            ),
+            SwitchListTile(
+              value: darkMode,
+              onChanged: (v) => setState(() => darkMode = v),
+              activeColor: gold,
+              tileColor: const Color(0xFF06402F),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: gold.withOpacity(.55))),
+              secondary: const Icon(Icons.dark_mode_rounded, color: gold),
+              title: const Text('المظهر الداكن',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 10),
+            _SettingsTile(
+              icon: Icons.cleaning_services_rounded,
+              title: 'مسح الملفات المؤقتة',
+              subtitle: 'لا يحذف ملفات التلاوات المحمّلة',
+              onTap: () async {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.clear();
+                if (context.mounted) {
+                  _message(context, 'تم مسح الإعدادات المؤقتة');
+                }
+              },
+            ),
+            _SettingsTile(
+              icon: Icons.info_outline_rounded,
+              title: 'حول التطبيق',
+              subtitle: 'احتياجاتي • الإصدار 1.0.0',
+              onTap: () => showAboutDialog(
+                context: context,
+                applicationName: 'احتياجاتي',
+                applicationVersion: '1.0.0',
+                applicationLegalese: 'رفيقك في الدين والدراسة',
+              ),
+            ),
+          ],
+        ),
+      );
+
+  void _message(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 }
+
