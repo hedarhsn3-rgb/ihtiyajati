@@ -12,7 +12,7 @@ void main() {
 
 const Color ink = Color(0xFF123D2D);
 const Color muted = Color(0xFF718078);
-const Color purple = Color(0xFFC49A45);
+const Color emerald = Color(0xFFC49A45);
 const Color bg = Color(0xFFF7F5EC);
 const Color emerald = Color(0xFF064E3B);
 const Color gold = Color(0xFFC49A45);
@@ -433,7 +433,7 @@ class _HomePageState extends State<HomePage> {
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x2252439A),
+            color: Color(0x22064E3B),
             blurRadius: 22,
             offset: Offset(0, 8),
           ),
@@ -532,7 +532,7 @@ class _HomePageState extends State<HomePage> {
           title: 'الدراسة',
           subtitle: 'تعلّم · تطوّر · تحقق أحلامك',
           art: '📚',
-          colors: const [Color(0xFFD7C9FF), Color(0xFF8CA9DF)],
+          colors: const [Color(0xFFB8D7C5), Color(0xFF6D9C80)],
           textColor: ink,
           action: () => openPage('books'),
         ),
@@ -656,7 +656,7 @@ class _HomePageState extends State<HomePage> {
         border: Border.all(color: Colors.white, width: 2),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x2252439A),
+            color: Color(0x22064E3B),
             blurRadius: 24,
             offset: Offset(0, 9),
           ),
@@ -745,7 +745,7 @@ class _HomePageState extends State<HomePage> {
             borderRadius: BorderRadius.circular(28),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x1552439A),
+                color: Color(0x15064E3B),
                 blurRadius: 15,
                 offset: Offset(0, 5),
               ),
@@ -819,7 +819,7 @@ class _HomePageState extends State<HomePage> {
       border: Border.all(color: Colors.white, width: 1.5),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x1552439A),
+          color: Color(0x15064E3B),
           blurRadius: 20,
           offset: Offset(0, 7),
         ),
@@ -963,7 +963,7 @@ class _HomePageState extends State<HomePage> {
                 (item) => ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFECE5FF),
+                    backgroundColor: Color(0xFFE8F0E9),
                     child: Icon(Icons.school, color: emerald),
                   ),
                   title: Text(
@@ -1031,11 +1031,11 @@ class _HomePageState extends State<HomePage> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFD9D4F4)),
+              borderSide: const BorderSide(color: Color(0xFFD7E2D8)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFD9D4F4)),
+              borderSide: const BorderSide(color: Color(0xFFD7E2D8)),
             ),
           ),
           items: options.entries
@@ -1120,7 +1120,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: const Color(0xFFECE5FF),
+                            backgroundColor: const Color(0xFFE8F0E9),
                             child: Text(
                               '$number',
                               style: const TextStyle(
@@ -1194,7 +1194,7 @@ class _HomePageState extends State<HomePage> {
                       IconButton(
                         onPressed: () => playing ? quranPlayer.pause() : quranPlayer.play(),
                         icon: Icon(playing ? Icons.pause_circle : Icons.play_circle),
-                        color: Emerald,
+                        color: emerald,
                         iconSize: 38,
                       ),
                       const Text('مشغل التلاوة داخل التطبيق', style: TextStyle(color: muted)),
@@ -1253,7 +1253,7 @@ class _HomePageState extends State<HomePage> {
                 return const Padding(
                   padding: EdgeInsets.all(25),
                   child: Center(
-                    child: CircularProgressIndicator(color: purple),
+                    child: CircularProgressIndicator(color: emerald),
                   ),
                 );
               }
@@ -1333,7 +1333,7 @@ class _HomePageState extends State<HomePage> {
                           Text(
                             '﴿ $number ﴾',
                             style: const TextStyle(
-                              color: purple,
+                              color: emerald,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -1365,7 +1365,7 @@ class _HomePageState extends State<HomePage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.auto_stories_rounded, color: purple, size: 60),
+              const Icon(Icons.auto_stories_rounded, color: emerald, size: 60),
               const SizedBox(height: 10),
               const Text(
                 'اختيار نوع التفسير',
@@ -1415,7 +1415,7 @@ class _HomePageState extends State<HomePage> {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Padding(
                         padding: EdgeInsets.all(20),
-                        child: Center(child: CircularProgressIndicator(color: purple)),
+                        child: Center(child: CircularProgressIndicator(color: emerald)),
                       );
                     }
                     if (snapshot.hasError || !snapshot.hasData) {
@@ -1555,7 +1555,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: const Color(0xFFECE5FF),
+                      backgroundColor: const Color(0xFFE8F0E9),
                       child: Text(
                         '$i',
                         style: const TextStyle(
@@ -1574,7 +1574,7 @@ class _HomePageState extends State<HomePage> {
                     subtitle: const Text('البحث عن فيديو تعليمي'),
                     trailing: const Icon(
                       Icons.play_circle_fill,
-                      color: purple,
+                      color: emerald,
                       size: 29,
                     ),
                     onTap: () => openTeacherSearch(selectedSubject, i),
@@ -1681,7 +1681,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.event_note, color: purple),
+                      const Icon(Icons.event_note, color: emerald),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -1734,7 +1734,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               const Icon(
                 Icons.favorite_rounded,
-                color: purple,
+                color: emerald,
                 size: 55,
               ),
               const SizedBox(height: 10),
@@ -1797,7 +1797,7 @@ class _HomePageState extends State<HomePage> {
                     favorites.contains(item['title'])
                         ? Icons.favorite
                         : Icons.favorite_border,
-                    color: purple,
+                    color: emerald,
                   ),
                   onTap: () => toggleFavorite(item['title']!),
                 ),
@@ -1826,7 +1826,7 @@ class _HomePageState extends State<HomePage> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'ابحث عن قسم...',
-              prefixIcon: const Icon(Icons.search, color: purple),
+              prefixIcon: const Icon(Icons.search, color: emerald),
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -1850,7 +1850,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     trailing: const Icon(
                       Icons.arrow_back_ios_new,
-                      color: purple,
+                      color: emerald,
                       size: 16,
                     ),
                     onTap: () => openPage(item['page']!),
@@ -1885,7 +1885,7 @@ class _HomePageState extends State<HomePage> {
                 min: 14,
                 max: 25,
                 divisions: 11,
-                activeColor: purple,
+                activeColor: emerald,
                 label: '$fontSize',
                 onChanged: (value) {
                   setState(() => fontSize = value.round());
@@ -1902,7 +1902,7 @@ class _HomePageState extends State<HomePage> {
         panel(
           const Column(
             children: [
-              Icon(Icons.school_rounded, color: purple, size: 48),
+              Icon(Icons.school_rounded, color: emerald, size: 48),
               SizedBox(height: 8),
               Text(
                 'احتياجاتي',
@@ -1939,7 +1939,7 @@ class _HomePageState extends State<HomePage> {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: purple,
+          backgroundColor: emerald,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           shape: RoundedRectangleBorder(
@@ -1968,7 +1968,7 @@ class _HomePageState extends State<HomePage> {
         border: Border.all(color: Colors.white, width: 1.5),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x2252439A),
+            color: Color(0x22064E3B),
             blurRadius: 20,
             offset: Offset(0, -3),
           ),
@@ -1989,14 +1989,14 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     Icon(
                       item['icon'] as IconData,
-                      color: selected ? purple : muted,
+                      color: selected ? emerald : muted,
                       size: 22,
                     ),
                     const SizedBox(height: 3),
                     Text(
                       item['label'] as String,
                       style: TextStyle(
-                        color: selected ? purple : muted,
+                        color: selected ? emerald : muted,
                         fontSize: 10,
                         fontWeight:
                             selected ? FontWeight.w900 : FontWeight.w600,
