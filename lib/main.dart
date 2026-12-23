@@ -12,7 +12,6 @@ void main() {
 
 const Color ink = Color(0xFF123D2D);
 const Color muted = Color(0xFF718078);
-const Color emerald = Color(0xFFC49A45);
 const Color bg = Color(0xFFF7F5EC);
 const Color emerald = Color(0xFF064E3B);
 const Color gold = Color(0xFFC49A45);
