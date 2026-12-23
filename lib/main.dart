@@ -977,6 +977,7 @@ class _ResourceTile extends StatelessWidget {
       );
 }
 
+class SettingsScreen extends StatefulWidget
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
   @override
