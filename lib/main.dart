@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 void main() {
@@ -9,6 +11,13 @@ const Color ink = Color(0xFF171747);
 const Color muted = Color(0xFF77779B);
 const Color purple = Color(0xFFA98DF4);
 const Color bg = Color(0xFFE8E4FF);
+
+final Dio dio = Dio(
+  BaseOptions(
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 20),
+  ),
+);
 
 class IhtiyajatiApp extends StatelessWidget {
   const IhtiyajatiApp({super.key});
@@ -32,7 +41,6 @@ class IhtiyajatiApp extends StatelessWidget {
 class StudyTask {
   final String title;
   final TimeOfDay? time;
-
   StudyTask(this.title, this.time);
 }
 
@@ -48,16 +56,62 @@ class _HomePageState extends State<HomePage> {
   String stage = 'primary';
   String grade = '1';
   String year = '2025';
-
   int fontSize = 17;
 
   final taskController = TextEditingController();
-  TimeOfDay? taskTime;
+  final searchController = TextEditingController();
 
+  TimeOfDay? taskTime;
   final List<StudyTask> tasks = [];
   final List<String> favorites = [];
 
-  final searchController = TextEditingController();
+  int selectedSurah = 1;
+  String selectedReciter = 'مشاري العفاسي';
+  String selectedSubject = 'الرياضيات';
+
+  Future<List<dynamic>>? surahsFuture;
+  Future<Map<String, dynamic>>? surahFuture;
+
+  final List<String> reciters = [
+    'عبدالباسط عبدالصمد',
+    'مشاري العفاسي',
+    'ماهر المعيقلي',
+    'ياسر الدوسري',
+    'سعد الغامدي',
+    'محمود خليل الحصري',
+    'محمد صديق المنشاوي',
+  ];
+
+  final List<String> primarySubjects = [
+    'اللغة العربية',
+    'اللغة الإنكليزية',
+    'الرياضيات',
+    'العلوم',
+    'الاجتماعيات',
+    'التربية الإسلامية',
+  ];
+
+  final List<String> middleSubjects = [
+    'اللغة العربية',
+    'اللغة الإنكليزية',
+    'الرياضيات',
+    'الأحياء',
+    'الكيمياء',
+    'الفيزياء',
+    'الاجتماعيات',
+    'التربية الإسلامية',
+  ];
+
+  final List<String> prepSubjects = [
+    'اللغة العربية',
+    'اللغة الإنكليزية',
+    'الرياضيات',
+    'الأحياء',
+    'الكيمياء',
+    'الفيزياء',
+    'الاجتماعيات',
+    'التربية الإسلامية',
+  ];
 
   final List<Map<String, String>> sections = [
     {'title': 'الكتب المنهجية', 'page': 'books'},
@@ -66,6 +120,32 @@ class _HomePageState extends State<HomePage> {
     {'title': 'شروحات المدرسين', 'page': 'videos'},
     {'title': 'جدولك اليومي', 'page': 'schedule'},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    loadSurahs();
+  }
+
+  void loadSurahs() {
+    surahsFuture = dio
+        .get('https://api.alquran.cloud/v1/surah')
+        .then((response) {
+      return response.data['data'] as List<dynamic>;
+    });
+  }
+
+  void loadSurah(int number) {
+    setState(() {
+      selectedSurah = number;
+      surahFuture = dio
+          .get('https://api.alquran.cloud/v1/surah/$number/quran-uthmani')
+          .then((response) {
+        return response.data['data'] as Map<String, dynamic>;
+      });
+      page = 'surah';
+    });
+  }
 
   void openPage(String value) {
     setState(() => page = value);
@@ -112,11 +192,24 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> openLink(String url) async {
+    final uri = Uri.parse(url);
+    try {
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) showMessage('تعذر فتح الرابط');
+    } catch (_) {
+      showMessage('حدث خطأ أثناء فتح الرابط');
+    }
+  }
+
   Future<void> openBooksSource() async {
     String url = '';
 
     if (year == '2024') {
-      showMessage('كتب هذه السنة لم نعثر لها على مصدر موثوق بعد');
+      showMessage('مصدر كتب هذه السنة غير متوفر حالياً');
       return;
     }
 
@@ -134,19 +227,49 @@ class _HomePageState extends State<HomePage> {
       } else if (stage == 'prep' && grade == '4') {
         url = 'https://manahj.edu.iq/index.php?name=Pages&op=page&pid=165';
       } else {
-        showMessage('محتوى هذا الصف غير متوفر رسمياً حالياً');
+        showMessage('كتب هذا الصف غير منشورة رسمياً ضمن المصادر المتاحة');
         return;
       }
     }
 
-    final uri = Uri.parse(url);
+    await openLink(url);
+  }
 
-    if (!await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    )) {
-      showMessage('تعذر فتح صفحة الكتب');
-    }
+  Future<void> openRecitation() async {
+    final query = Uri.encodeComponent(
+      '$selectedReciter القرآن الكريم تلاوة',
+    );
+    await openLink('https://www.youtube.com/results?search_query=$query');
+  }
+
+  Future<void> openTafsir() async {
+    await openLink('https://quran.com/$selectedSurah');
+  }
+
+  Future<void> openTeacherSearch(String subject, int number) async {
+    final stageText = stage == 'primary'
+        ? 'ابتدائي'
+        : stage == 'middle'
+            ? 'متوسط'
+            : 'اعدادي';
+
+    final query = Uri.encodeComponent(
+      'شرح $subject الصف $grade $stageText العراق الدرس $number',
+    );
+
+    await openLink('https://www.youtube.com/results?search_query=$query');
+  }
+
+  String get stageName {
+    if (stage == 'primary') return 'الابتدائية';
+    if (stage == 'middle') return 'المتوسطة';
+    return 'الإعدادية';
+  }
+
+  List<String> get currentSubjects {
+    if (stage == 'primary') return primarySubjects;
+    if (stage == 'middle') return middleSubjects;
+    return prepSubjects;
   }
 
   @override
@@ -282,6 +405,8 @@ class _HomePageState extends State<HomePage> {
         return booksPage();
       case 'quran':
         return quranPage();
+      case 'surah':
+        return surahPage();
       case 'tafsir':
         return tafsirPage();
       case 'videos':
@@ -387,17 +512,11 @@ class _HomePageState extends State<HomePage> {
               ),
               Row(
                 children: [
-                  Expanded(
-                    child: stageTile('الابتدائية', '🧒', 'primary'),
-                  ),
+                  Expanded(child: stageTile('الابتدائية', '🧒', 'primary')),
                   const SizedBox(width: 8),
-                  Expanded(
-                    child: stageTile('المتوسطة', '📘', 'middle'),
-                  ),
+                  Expanded(child: stageTile('المتوسطة', '📘', 'middle')),
                   const SizedBox(width: 8),
-                  Expanded(
-                    child: stageTile('الإعدادية', '🎓', 'prep'),
-                  ),
+                  Expanded(child: stageTile('الإعدادية', '🎓', 'prep')),
                 ],
               ),
             ],
@@ -512,10 +631,7 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 ),
-                Text(
-                  art,
-                  style: const TextStyle(fontSize: 65),
-                ),
+                Text(art, style: const TextStyle(fontSize: 65)),
               ],
             ),
           ),
@@ -681,12 +797,6 @@ class _HomePageState extends State<HomePage> {
             ? ['1', '2', '3']
             : ['4', '5', '6'];
 
-    final stageName = stage == 'primary'
-        ? 'الابتدائية'
-        : stage == 'middle'
-            ? 'المتوسطة'
-            : 'الإعدادية';
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -723,9 +833,7 @@ class _HomePageState extends State<HomePage> {
               dropdownField(
                 'الصف الدراسي',
                 grade,
-                {
-                  for (final g in grades) g: 'الصف ${gradeName(g)}',
-                },
+                {for (final g in grades) g: 'الصف ${gradeName(g)}'},
                 (value) => setState(() => grade = value!),
               ),
               const SizedBox(height: 12),
@@ -866,69 +974,272 @@ class _HomePageState extends State<HomePage> {
         panel(
           Column(
             children: [
+              const Icon(Icons.menu_book_rounded, size: 70, color: purple),
+              const SizedBox(height: 8),
               const Text(
                 'القرآن الكريم',
                 style: TextStyle(
                   color: ink,
-                  fontSize: 24,
+                  fontSize: 23,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(height: 8),
               const Text(
-                'السور والآيات والتلاوات القرآنية',
+                'اختر السورة لقراءة آياتها',
                 style: TextStyle(color: muted),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 18),
-              const Icon(
-                Icons.menu_book_rounded,
-                size: 75,
-                color: purple,
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'قسم القرآن الكريم قيد ربط النصوص والتلاوات الصوتية.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: muted, height: 1.8),
               ),
               const SizedBox(height: 15),
-              primaryButton(
-                'عرض معاني وتفسير',
-                Icons.auto_stories,
-                () => openPage('tafsir'),
+              FutureBuilder<List<dynamic>>(
+                future: surahsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(15),
+                      child: CircularProgressIndicator(color: purple),
+                    );
+                  }
+
+                  if (snapshot.hasError || !snapshot.hasData) {
+                    return Column(
+                      children: [
+                        const Text(
+                          'تعذر تحميل قائمة السور. تحقق من الإنترنت.',
+                          style: TextStyle(color: muted),
+                          textAlign: TextAlign.center,
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() => loadSurahs());
+                          },
+                          child: const Text('إعادة المحاولة'),
+                        ),
+                      ],
+                    );
+                  }
+
+                  final surahs = snapshot.data!;
+                  return Column(
+                    children: surahs.map((item) {
+                      final number = item['number'] as int;
+                      final name = item['name'].toString();
+                      final englishName = item['englishName'].toString();
+                      final ayahs = item['numberOfAyahs'].toString();
+
+                      return Card(
+                        color: Colors.white,
+                        elevation: 0,
+                        margin: const EdgeInsets.only(bottom: 7),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: const Color(0xFFECE5FF),
+                            child: Text(
+                              '$number',
+                              style: const TextStyle(
+                                color: ink,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            name,
+                            style: const TextStyle(
+                              color: ink,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          subtitle: Text('$englishName • $ayahs آية'),
+                          trailing: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: purple,
+                            size: 17,
+                          ),
+                          onTap: () => loadSurah(number),
+                        ),
+                      );
+                    }).toList(),
+                  );
+                },
               ),
             ],
           ),
         ),
         panel(
           Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'القراء',
+                'التلاوات القرآنية',
+                style: TextStyle(
+                  color: ink,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 10),
+              dropdownField(
+                'اختر القارئ',
+                selectedReciter,
+                {for (final name in reciters) name: name},
+                (value) => setState(() => selectedReciter = value!),
+              ),
+              const SizedBox(height: 12),
+              primaryButton(
+                'استمع إلى تلاوات $selectedReciter',
+                Icons.play_circle_fill,
+                openRecitation,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'يفتح البحث عن تلاوات القارئ المختار. التشغيل يتم من المصدر الخارجي.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        panel(
+          Column(
+            children: [
+              const Text(
+                'معاني وتفسير القرآن',
                 style: TextStyle(
                   color: ink,
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               const Text(
-                'عبدالباسط عبدالصمد\n'
-                'مشاري العفاسي\n'
-                'ماهر المعيقلي\n'
-                'ياسر الدوسري\n'
-                'سعد الغامدي\n'
-                'محمود خليل الحصري\n'
-                'محمد صديق المنشاوي',
-                style: TextStyle(
-                  color: ink,
-                  height: 2,
-                  fontWeight: FontWeight.w600,
-                ),
+                'انتقل إلى تفسير السورة التي تختارها من مصدر قرآني.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted),
+              ),
+              const SizedBox(height: 12),
+              primaryButton(
+                'فتح قسم التفسير',
+                Icons.auto_stories,
+                () => openPage('tafsir'),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget surahPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        pageHeading('قراءة القرآن', '📖'),
+        panel(
+          FutureBuilder<Map<String, dynamic>>(
+            future: surahFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(25),
+                  child: Center(
+                    child: CircularProgressIndicator(color: purple),
+                  ),
+                );
+              }
+
+              if (snapshot.hasError || !snapshot.hasData) {
+                return Column(
+                  children: [
+                    const Text(
+                      'تعذر تحميل السورة. تحقق من اتصال الإنترنت.',
+                      style: TextStyle(color: muted),
+                    ),
+                    TextButton(
+                      onPressed: () => loadSurah(selectedSurah),
+                      child: const Text('إعادة المحاولة'),
+                    ),
+                  ],
+                );
+              }
+
+              final data = snapshot.data!;
+              final ayahs = data['ayahs'] as List<dynamic>;
+
+              return Column(
+                children: [
+                  Text(
+                    data['name'].toString(),
+                    style: const TextStyle(
+                      color: ink,
+                      fontSize: 27,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${ayahs.length} آية',
+                    style: const TextStyle(color: muted),
+                  ),
+                  const Divider(height: 28),
+                  if (selectedSurah != 1 && selectedSurah != 9)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 15),
+                      child: Text(
+                        'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 23,
+                          fontWeight: FontWeight.w700,
+                          height: 2,
+                        ),
+                      ),
+                    ),
+                  ...ayahs.map((ayah) {
+                    final number = ayah['numberInSurah'];
+                    final text = ayah['text'].toString();
+
+                    return Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            text,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: fontSize + 5,
+                              height: 2.1,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '﴿ $number ﴾',
+                            style: const TextStyle(
+                              color: purple,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 10),
+                  primaryButton(
+                    'تفسير هذه السورة',
+                    Icons.menu_book,
+                    openTafsir,
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -942,6 +1253,7 @@ class _HomePageState extends State<HomePage> {
         pageHeading('معاني وتفسير', '📗'),
         panel(
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Icon(
                 Icons.auto_stories_rounded,
@@ -951,6 +1263,7 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 12),
               const Text(
                 'تفسير القرآن الكريم',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ink,
                   fontWeight: FontWeight.w900,
@@ -959,9 +1272,27 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'سيحتوي هذا القسم على نص الآيات وأرقامها ومعانيها والتفسير الميسّر.',
+                'اختر السورة من قائمة القرآن أولاً، ثم افتح صفحة تفسيرها.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: muted, height: 1.9),
+              ),
+              const SizedBox(height: 15),
+              primaryButton(
+                'اختيار سورة',
+                Icons.menu_book,
+                () => openPage('quran'),
+              ),
+              const SizedBox(height: 9),
+              primaryButton(
+                'فتح تفسير السورة المحددة',
+                Icons.open_in_new,
+                openTafsir,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'التفسير يفتح من Quran.com، ولا يتم عرض نص تفسير غير موثّق داخل التطبيق.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted, fontSize: 11),
               ),
             ],
           ),
@@ -980,23 +1311,113 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'شروحات المواد الدراسية',
+                'اختَر المرحلة والصف والمادة',
                 style: TextStyle(
                   color: ink,
+                  fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  fontSize: 19,
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text(
-                'سيتم ترتيب الشروحات حسب المرحلة والصف والمادة، مع تخصيص ثلاثة فيديوهات لكل مادة عند توفر مصادر موثوقة.',
-                style: TextStyle(color: muted, height: 1.9),
+              const SizedBox(height: 12),
+              dropdownField(
+                'المرحلة الدراسية',
+                stage,
+                const {
+                  'primary': 'الابتدائية',
+                  'middle': 'المتوسطة',
+                  'prep': 'الإعدادية',
+                },
+                (value) {
+                  setState(() {
+                    stage = value!;
+                    grade = value == 'prep' ? '4' : '1';
+                    selectedSubject = currentSubjects.first;
+                  });
+                },
               ),
-              const SizedBox(height: 15),
-              const Icon(
-                Icons.ondemand_video_rounded,
-                color: purple,
-                size: 65,
+              const SizedBox(height: 12),
+              dropdownField(
+                'الصف الدراسي',
+                grade,
+                {
+                  for (final g in (stage == 'primary'
+                      ? ['1', '2', '3', '4', '5', '6']
+                      : stage == 'middle'
+                          ? ['1', '2', '3']
+                          : ['4', '5', '6']))
+                    g: 'الصف ${gradeName(g)}',
+                },
+                (value) => setState(() => grade = value!),
+              ),
+              const SizedBox(height: 12),
+              dropdownField(
+                'المادة الدراسية',
+                currentSubjects.contains(selectedSubject)
+                    ? selectedSubject
+                    : currentSubjects.first,
+                {for (final subject in currentSubjects) subject: subject},
+                (value) => setState(() => selectedSubject = value!),
+              ),
+            ],
+          ),
+        ),
+        panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'الشروحات المتاحة للبحث',
+                style: TextStyle(
+                  color: ink,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                '$stageName - الصف ${gradeName(grade)} - $selectedSubject',
+                style: const TextStyle(color: muted),
+              ),
+              const SizedBox(height: 12),
+              for (int i = 1; i <= 3; i++)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 9),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: const Color(0xFFECE5FF),
+                      child: Text(
+                        '$i',
+                        style: const TextStyle(
+                          color: ink,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    title: Text(
+                      'شرح $selectedSubject - الدرس $i',
+                      style: const TextStyle(
+                        color: ink,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    subtitle: const Text('البحث عن فيديو تعليمي'),
+                    trailing: const Icon(
+                      Icons.play_circle_fill,
+                      color: purple,
+                      size: 29,
+                    ),
+                    onTap: () => openTeacherSearch(selectedSubject, i),
+                  ),
+                ),
+              const SizedBox(height: 5),
+              const Text(
+                'هذه روابط بحث وليست فيديوهات مختارة أو معتمدة من مدرس محدد.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: muted, fontSize: 11),
               ),
             ],
           ),
@@ -1054,11 +1475,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               const SizedBox(height: 10),
-              primaryButton(
-                'إضافة للجدول',
-                Icons.add,
-                addTask,
-              ),
+              primaryButton('إضافة للجدول', Icons.add, addTask),
             ],
           ),
         ),
@@ -1200,251 +1617,3 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 10),
               ...sections.map(
                 (item) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(item['title']!),
-                  trailing: Icon(
-                    favorites.contains(item['title'])
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    color: purple,
-                  ),
-                  onTap: () => toggleFavorite(item['title']!),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget searchPage() {
-    final query = searchController.text.trim();
-
-    final results = sections.where((item) {
-      return item['title']!.contains(query);
-    }).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        pageHeading('البحث', '⌕'),
-        panel(
-          Column(
-            children: [
-              TextField(
-                controller: searchController,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'ابحث عن قسم...',
-                  prefixIcon: const Icon(Icons.search, color: purple),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(17),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (query.isEmpty)
-                const Text(
-                  'اكتب اسم القسم الذي تريد البحث عنه.',
-                  style: TextStyle(color: muted),
-                ),
-              if (query.isNotEmpty && results.isEmpty)
-                const Text(
-                  'لا توجد نتائج.',
-                  style: TextStyle(color: muted),
-                ),
-              ...results.map(
-                (item) => ListTile(
-                  title: Text(
-                    item['title']!,
-                    style: const TextStyle(
-                      color: ink,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  trailing: const Icon(Icons.arrow_back_ios, size: 16),
-                  onTap: () => openPage(item['page']!),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget settingsPage() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        pageHeading('الإعدادات', '⚙'),
-        panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'حجم الخط',
-                style: TextStyle(
-                  color: ink,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'عدّل حجم النص حتى يكون مريحاً للقراءة.',
-                style: TextStyle(color: muted),
-              ),
-              Slider(
-                value: fontSize.toDouble(),
-                min: 15,
-                max: 21,
-                divisions: 6,
-                activeColor: purple,
-                onChanged: (value) {
-                  setState(() => fontSize = value.round());
-                },
-              ),
-              Text(
-                'الحجم الحالي: $fontSize',
-                style: const TextStyle(color: muted),
-              ),
-            ],
-          ),
-        ),
-        panel(
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'عن التطبيق',
-                style: TextStyle(
-                  color: ink,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'احتياجاتي — منصة تعليمية عربية تجمع احتياجات الطالب في مكان واحد.',
-                style: TextStyle(color: muted, height: 1.9),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget primaryButton(
-    String text,
-    IconData icon,
-    VoidCallback action,
-  ) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: action,
-        icon: Icon(icon, color: Colors.white),
-        label: Text(
-          text,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF8068D8),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget bottomBar() {
-    final items = [
-      {'title': 'الإعدادات', 'icon': 'settings', 'page': 'settings'},
-      {'title': 'المفضلة', 'icon': 'favorite', 'page': 'favorites'},
-      {'title': 'البحث', 'icon': 'search', 'page': 'search'},
-      {'title': 'الأقسام', 'icon': 'grid', 'page': 'books'},
-      {'title': 'الرئيسية', 'icon': 'home', 'page': 'home'},
-    ];
-
-    final icons = [
-      Icons.settings_outlined,
-      Icons.favorite_border,
-      Icons.search,
-      Icons.grid_view_rounded,
-      Icons.home_rounded,
-    ];
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(8, 0, 8, 9),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white, width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x25343064),
-            blurRadius: 24,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: List.generate(items.length, (index) {
-          final active = page == items[index]['page'];
-
-          return Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(25),
-              onTap: () => openPage(items[index]['page']!),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                decoration: BoxDecoration(
-                  color: active
-                      ? const Color(0xFFD8C8FF)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(23),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      icons[index],
-                      color: active
-                          ? const Color(0xFF5C37BD)
-                          : const Color(0xFF393966),
-                      size: 23,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      items[index]['title']!,
-                      style: TextStyle(
-                        color: active
-                            ? const Color(0xFF5C37BD)
-                            : const Color(0xFF393966),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
