@@ -10,10 +10,13 @@ void main() {
   runApp(const IhtiyajatiApp());
 }
 
-const Color ink = Color(0xFF171747);
-const Color muted = Color(0xFF77779B);
-const Color purple = Color(0xFFA98DF4);
-const Color bg = Color(0xFFE8E4FF);
+const Color ink = Color(0xFF123D2D);
+const Color muted = Color(0xFF718078);
+const Color purple = Color(0xFFC49A45);
+const Color bg = Color(0xFFF7F5EC);
+const Color emerald = Color(0xFF064E3B);
+const Color gold = Color(0xFFC49A45);
+const Color ivory = Color(0xFFF7F5EC);
 
 final Dio dio = Dio(
   BaseOptions(
