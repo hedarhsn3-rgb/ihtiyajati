@@ -1139,7 +1139,7 @@ class _HomePageState extends State<HomePage> {
                           subtitle: Text('$englishName • $ayahs آية'),
                           trailing: const Icon(
                             Icons.arrow_back_ios_new,
-                            color: purple,
+                            color: emerald,
                             size: 17,
                           ),
                           onTap: () => loadSurah(number),
