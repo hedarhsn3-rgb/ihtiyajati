@@ -468,12 +468,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-  static void _showComing(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('قسم المفضلة قيد التجهيز')),
-    );
-  }
-}
+  
 
 class _GreenPage extends StatelessWidget {
   final Widget child;
